@@ -425,6 +425,7 @@
     else kpos = (k === KONAMI[0]) ? 1 : 0;
     if (kpos === KONAMI.length) {
       kpos = 0;
+      if (window.console && console.log) console.log('%cYou know your classics :)', 'font: 700 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #38bdf8;');
       var show = blurWraps[0].hidden;               // typing it again hides the toggle (and puts the blur back)
       blurWraps.forEach(function (w) { w.hidden = !show; if (show) { w.classList.remove('konami'); void w.offsetWidth; w.classList.add('konami'); } });
       if (!show) { blurBoxes.forEach(function (b) { b.checked = true; }); applyBlur(); }
