@@ -380,8 +380,16 @@
     if (failed) return;
     // Re-snapshot the panel whenever the browser says its rendering changed (content, resize).
     if (!e || !e.changedElements || Array.prototype.indexOf.call(e.changedElements, detailEl) >= 0) snapDirty = true;
-    try { draw(); } catch (err) { failed = true; showFallback(err && err.message || err); }
+    if (!cv.getClientRects().length) return;      // hidden view: no layout, no paint records, nothing to draw
+    try { draw(); paintRetries = 0; }
+    catch (err) {
+      // Right after the view is shown again Chrome may not have repainted the children yet ("No cached paint record"):
+      // temporary, so retry shortly instead of showing the fallback panel for good.
+      if (/cached paint record/i.test(String(err && err.message)) && paintRetries++ < 60) { setTimeout(function () { cv.requestPaint(); }, 50); return; }
+      failed = true; showFallback(err && err.message || err);
+    }
   }
+  var paintRetries = 0;
 
   function draw() {
     var now = performance.now();

@@ -45,11 +45,13 @@
       var bd = el('div', 'at-backdrop');
       bd.style.left = '0px'; bd.style.top = '0px'; bd.style.width = bd.style.height = (2 * R) + 'px';
       Core.setPicture(bd, node, true);
+      bd.setAttribute('drawable', '');      // recent Chrome refuses to draw a child that lacks this attribute
       cv.appendChild(bd); L.bd = bd;
     }
     Core.layoutOf(id).forEach(function (item) {
       var e = Core.buildNode(item, px, true);          // bare: no listeners, the canvas does the hit testing
       e.style.left = '0px'; e.style.top = '0px';       // laid out at the origin; drawElementImage places it
+      e.setAttribute('drawable', '');                  // recent Chrome refuses to draw a child that lacks this attribute
       cv.appendChild(e);
       L.nodes.push({ id: item.id, item: px(item), el: e });
     });
@@ -478,7 +480,18 @@
     cv.setAttribute('aria-label', 'Zoomable map of topics, drawn on a canvas. Click a circle to zoom in, Escape to zoom out.');
     ctx = cv.getContext('2d');
     stageEl.appendChild(cv);
-    cv.addEventListener('paint', function () { try { draw(performance.now()); } catch (err) { failed = true; showFallback(err && err.message || err); } });
+    var paintRetries = 0;
+    cv.addEventListener('paint', function () {
+      // A hidden view (another tab is showing) has no layout, so its children have no paint record: nothing to draw.
+      if (!cv.getClientRects().length) return;
+      try { draw(performance.now()); paintRetries = 0; }
+      catch (err) {
+        // Just after the view is shown again Chrome may not have repainted the children yet ("No cached paint record"):
+        // that is temporary, so try again shortly instead of switching to the fallback panel for good.
+        if (/cached paint record/i.test(String(err && err.message)) && paintRetries++ < 60) { setTimeout(function () { cv.requestPaint(); }, 50); return; }
+        failed = true; showFallback(err && err.message || err);
+      }
+    });
     makeStars(); setupInput();
     [starsBox, dofBox].forEach(function (b) { b.addEventListener('change', function () { cv.requestPaint(); }); });
     new ResizeObserver(resize).observe(cv);
