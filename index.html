@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <!--   __________  ________ ____ ___    -->
   <!--   \______   \/  _____/|    |   \   -->
@@ -31,17 +32,17 @@
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <a href="#timeline" role="tab" data-view="timeline">Timeline</a>
-    <a href="#tech" role="tab" data-view="tech">Tech map</a>
-    <a href="#geo" role="tab" data-view="geo">Map</a>
-    <a href="#game" role="tab" data-view="game">Keyword rain</a>
-    <a href="#atlas" role="tab" data-view="atlas">Atlas</a>
-    <a href="#atlas-canvas" role="tab" data-view="atlas-canvas">Atlas on canvas <span class="badge">experimental</span></a>
-    <a href="#canvas" role="tab" data-view="canvas">Canvas timeline <span class="badge">experimental</span></a>
+  <nav class="tabs" aria-label="Views">
+    <a href="#timeline" data-view="timeline">Timeline</a>
+    <a href="#tech" data-view="tech">Tech map</a>
+    <a href="#geo" data-view="geo">Map</a>
+    <a href="#game" data-view="game">Keyword rain</a>
+    <a href="#atlas" data-view="atlas">Atlas</a>
+    <a href="#atlas-canvas" data-view="atlas-canvas">Atlas on canvas <span class="badge">experimental</span></a>
+    <a href="#canvas" data-view="canvas">Canvas timeline <span class="badge">experimental</span></a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section id="view-timeline" class="view" hidden>
       <div class="tl-tools">
         <button id="tl-expand" class="link-btn" type="button">Expand all details ▾</button>

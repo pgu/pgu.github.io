@@ -57,14 +57,10 @@
     });
   }
 
-  var details = [];     // { ul, more } of every card that has details, for the global expand / collapse
+  var details = [];     // the <details> element of every card that has details, for the global expand / collapse
 
-  function setOpen(d, open) {
-    d.ul.hidden = !open;
-    d.more.textContent = open ? 'Hide details ▴' : 'Show details ▾';
-  }
   function syncExpandAll() {
-    var all = details.length && details.every(function (d) { return !d.ul.hidden; });
+    var all = details.length && details.every(function (d) { return d.open; });
     $('tl-expand').textContent = all ? 'Collapse all details ▴' : 'Expand all details ▾';
     $('tl-expand').disabled = !details.length;
   }
@@ -88,15 +84,15 @@
       card.appendChild(el('div', 'tl-place', j.place));
       if (j.blurb) card.appendChild(el('p', 'tl-blurb', j.blurb));
       if (j.points.length) {
+        // native <details>: keyboard and screen-reader state for free, and the collapsed text is found by "find in page"
+        var det = el('details', 'tl-details');
+        det.appendChild(el('summary', 'tl-more', 'Details'));
         var ul = el('ul', 'tl-points');
-        ul.hidden = true;
         j.points.forEach(function (p) { var li = el('li'); rich(li, p); ul.appendChild(li); });
-        var more = el('button', 'tl-more', 'Show details ▾');
-        var d = { ul: ul, more: more };
-        details.push(d);
-        more.addEventListener('click', function () { setOpen(d, ul.hidden); syncExpandAll(); });
-        card.appendChild(more);
-        card.appendChild(ul);
+        det.appendChild(ul);
+        details.push(det);
+        det.addEventListener('toggle', syncExpandAll);
+        card.appendChild(det);
       }
       if (j.tech.length) {
         var tt = el('div', 'tl-tech');
@@ -243,16 +239,24 @@
     if (VIEWS.indexOf(v) < 0) v = 'timeline';
     VIEWS.forEach(function (n) { $('view-' + n).hidden = n !== v; });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a[data-view]'), function (a) {
-      a.classList.toggle('active', a.dataset.view === v);
+      var on = a.dataset.view === v;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');   // site navigation, not a tab widget
     });
     window.dispatchEvent(new CustomEvent('viewchange', { detail: v }));
   }
 
   window.App = { rich: rich, techChip: techChip, fmt: fmt, mIdx: mIdx, duration: duration, NOW_M: NOW_M, MONTHS: MONTHS };
 
+  // skip link: move focus to the content without touching the hash (the hash picks the view)
+  document.querySelector('.skip-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    $('main').focus();
+  });
+
   $('tl-expand').addEventListener('click', function () {
-    var open = !details.every(function (d) { return !d.ul.hidden; });     // everything open already -> close all, else open all
-    details.forEach(function (d) { setOpen(d, open); });
+    var open = !details.every(function (d) { return d.open; });     // everything open already -> close all, else open all
+    details.forEach(function (d) { d.open = open; });
     syncExpandAll();
   });
 
