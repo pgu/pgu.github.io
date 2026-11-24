@@ -366,3 +366,6 @@ button.at-tick:hover i { background: var(--accent); }
 
 /* keywords highlighted in the details of the timeline cards (and in the canvas timeline detail) */
 .tl-points strong.kw { color: var(--text); font-weight: 400; background: linear-gradient(transparent 62%, #38bdf838 0); padding: 0 1px; }
+
+.at-fig-link { display: inline-block; margin-top: 6px; padding: 4px 10px; font-size: 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; }
+.at-fig-link:hover { background: #38bdf81f; text-decoration: none; }

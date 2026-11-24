@@ -443,6 +443,11 @@
       img.addEventListener('click', function () { openLightbox(im); });
       fig.appendChild(img);
       fig.appendChild(el('figcaption', null, caption(im)));
+      if (im.link) {      // external link next to the picture (opens in a new tab)
+        var a = el('a', 'at-fig-link', im.link.label + ' ↗');
+        a.href = im.link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        fig.appendChild(a);
+      }
       gal.appendChild(fig);
     });
     return gal;

@@ -12,7 +12,8 @@
   // pictures-for-atlas-context/. Credits are what the pictures themselves show; fill in the missing authors.
   var IMG = 'pictures/atlas/content/';
   // Pictures credited to Gartner, BARC or Forrester (licensed analyst content): they are blurred by default (a toggle in the Atlas reveals them).
-  function pic(file, title, credit) { return { src: IMG + file, title: title, credit: credit || '', blur: /gartner|barc|forrester/i.test(credit || '') }; }
+  // optional 4th argument: { url, label }, an external link shown under the picture
+  function pic(file, title, credit, link) { return { src: IMG + file, title: title, credit: credit || '', blur: /gartner|barc|forrester/i.test(credit || ''), link: link || null }; }
   function sq(id, title, caption) { return n(id, title, [], caption ? { caption: caption } : null); }   // a plain leaf
 
   var me = n('me', '(me)', [
@@ -42,7 +43,7 @@
         sq('ai-market', 'AI', 'under watch'),
         sq('api-market', 'API management', 'previous focus'),
         n('analysis-sources', 'Sources', [], { caption: 'analysts, news, blogs, books, vendor updates', images: [
-          pic('m-40-data-eng-book.jpg', 'A reference book: Fundamentals of Data Engineering', '© O\'Reilly, Joe Reis and Matt Housley'),
+          pic('m-40-data-eng-book.jpg', 'A reference book: Fundamentals of Data Engineering', '© O\'Reilly, Joe Reis and Matt Housley', { url: 'https://pgu.github.io/data-engineering-ebooks-memo/', label: 'Open my data engineering ebooks catalogue' }),
           pic('m-41-data-eng-lifecycle.jpg', 'From the book: the data engineering lifecycle and its undercurrents (figure 2-7)', '© O\'Reilly, Joe Reis and Matt Housley'),
           pic('m-42-mad-landscape.jpg', 'The 2025 MAD (ML, AI & Data) landscape', '© Matt Turck and FirstMark (MAD landscape, 2025)'),
           pic('m-43-db-select.jpg', 'How to choose the right database?', '© ByteByteGo'),
