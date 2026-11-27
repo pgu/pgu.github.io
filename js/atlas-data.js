@@ -43,7 +43,7 @@
         sq('ai-market', 'AI', 'under watch'),
         sq('api-market', 'API management', 'previous focus'),
         n('analysis-sources', 'Sources', [], { caption: 'analysts, news, blogs, books, vendor updates', images: [
-          pic('m-40-data-eng-book.jpg', 'A reference book: Fundamentals of Data Engineering', '© O\'Reilly, Joe Reis and Matt Housley', { url: 'https://pgu.github.io/data-engineering-ebooks-memo/', label: 'Open my data engineering ebooks catalogue' }),
+          pic('m-40-data-eng-library.jpg', 'Fundamentals of Data Engineering (front) among other data engineering titles from the catalogue', 'Book covers © their publishers (O\'Reilly, Packt, Manning, Apress)', { url: 'https://pgu.github.io/data-engineering-ebooks-memo/', label: 'Browse the data engineering ebooks catalogue' }),
           pic('m-41-data-eng-lifecycle.jpg', 'From the book: the data engineering lifecycle and its undercurrents (figure 2-7)', '© O\'Reilly, Joe Reis and Matt Housley'),
           pic('m-42-mad-landscape.jpg', 'The 2025 MAD (ML, AI & Data) landscape', '© Matt Turck and FirstMark (MAD landscape, 2025)'),
           pic('m-43-db-select.jpg', 'How to choose the right database?', '© ByteByteGo'),
