@@ -206,6 +206,7 @@
   var layers = {};             // id -> layer element (only the ones in use)
   var raf = 0, animating = false, busy = false, settleTimer = 0, flashId = null, hoverId = null;
   var built = false, introDone = false;
+  var TIME = 1.6;                   // global slow-down of every zoom (1 = the original speed); shared with the canvas Atlas
   var START = 'me', INTRO = true;   // set INTRO = false to open directly on "Me"
 
   function setLayers(ids) {
@@ -262,6 +263,7 @@
   }
 
   function animateTo(target, dur) {
+    dur *= TIME;
     return new Promise(function (resolve) {
       cancelAnimationFrame(raf); clearTimeout(settleTimer);
       if (reduced || dur <= 0) { trans.t = target; finish(); resolve(); return; }
@@ -568,7 +570,7 @@
   window.AtlasCore = {
     D: D, byId: byId, parent: parent, depthOf: depthOf, maxDepth: maxDepth, START: START, titleCount: titleCount,
     hasKids: hasKids, pathTo: pathTo, childOfAncestor: childOfAncestor, inSubtree: inSubtree, layoutOf: layoutOf,
-    setPicture: setPicture, buildNode: buildNode, gallery: gallery, el: el, caption: caption,
+    TIME: TIME, setPicture: setPicture, buildNode: buildNode, gallery: gallery, el: el, caption: caption,
     lightboxOpen: function () { return !lb.hidden; }
   };
 })();

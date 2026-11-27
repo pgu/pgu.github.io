@@ -302,6 +302,7 @@
     setLayers([cur]); updateUI(); cv.requestPaint();
   }
   function animateTo(target, dur) {
+    dur *= Core.TIME;               // same slow-down factor as the HTML Atlas
     return new Promise(function (resolve) {
       cancelAnimationFrame(raf); clearTimeout(settleTimer);
       if (reduced || dur <= 0) { trans.t = target; finish(); resolve(); return; }
