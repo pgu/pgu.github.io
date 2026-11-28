@@ -43,7 +43,28 @@
     return out;
   }
   function getPool() { return pool || (pool = buildPool()); }
-  function maxLen(level) { return Math.min(16, 4 + level * 2); }      // level 1: 6 letters, 2: 8, 3: 10 ... level 6+: 16
+  // ---- Difficulty: what falls, how many at once, how fast ----
+  // Stage 1 (levels 1-2): short words only.  Stage 2 (levels 3-4): one "medium" word may fall as well.
+  // Stage 3 (level 5+): one "long" word may fall as well.  Never more than MAX_ON_SCREEN words at once.
+  var SHORT_MAX = 5, MEDIUM_MAX = 9;               // short <= 5 letters, medium 6-9, long >= 10 (letters and digits only)
+  var MEDIUM_FROM = 3, LONG_FROM = 5;              // first level where a medium / a long word can appear
+  var MEDIUM_CHANCE = .3, LONG_CHANCE = .2;        // per spawn, when the stage allows it and no word of that kind is on screen
+  var MAX_ON_SCREEN = 5;
+  var SPEED_BASE = 60, SPEED_STEP = 4;             // px/s: 64 at level 1, 84 at level 6, 100 at level 10
+  var GAP_START = 1.7, GAP_STEP = .06, GAP_MIN = 1.1;   // seconds between two words (a word waits if the screen is full)
+  function levelSpeed(level) { return SPEED_BASE + level * SPEED_STEP; }
+  function spawnGap(level) { return Math.max(GAP_MIN, GAP_START - level * GAP_STEP); }
+  function kindOf(len) { return len <= SHORT_MAX ? 'short' : len <= MEDIUM_MAX ? 'medium' : 'long'; }
+  function fallFactor(len) {                       // longer words fall slower so they stay typeable: 1.1x up to 5 letters, 0.6x at 16
+    return len <= SHORT_MAX ? 1.1 : Math.max(.6, 1.1 - (len - SHORT_MAX) * (.5 / 11));
+  }
+  var pools = null;
+  function getPools() {
+    if (pools) return pools;
+    pools = { short: [], medium: [], long: [] };
+    getPool().forEach(function (w) { pools[kindOf(w.key.length)].push(w); });
+    return pools;
+  }
 
   var HISTORY_KEY = 'pgu-keyword-history', HISTORY_MAX = 100;
   var history = [];
@@ -76,12 +97,20 @@
   }
 
   function spawn() {
-    var P = getPool(), cap = maxLen(level), w;
-    function pick() { return P[Math.floor(Math.random() * P.length)]; }
-    w = pick();
-    // avoid duplicates on screen, and words too long for the current level
-    for (var tries = 0; tries < 20 && (w.key.length > cap || words.some(function (x) { return x.key === w.key; })); tries++) w = pick();
-    if (w.key.length > cap || words.some(function (x) { return x.key === w.key; })) return;
+    if (words.length >= MAX_ON_SCREEN) return false;           // screen full: try again very soon
+    var P = getPools();
+    var onScreen = { short: 0, medium: 0, long: 0 };
+    words.forEach(function (x) { onScreen[x.kind]++; });
+    var kind = 'short';
+    if (level >= LONG_FROM && !onScreen.long && P.long.length && Math.random() < LONG_CHANCE) kind = 'long';
+    else if (level >= MEDIUM_FROM && !onScreen.medium && P.medium.length && Math.random() < MEDIUM_CHANCE) kind = 'medium';
+    var list = P[kind], w;
+    for (var tries = 0; tries < 20; tries++) {                 // no duplicate on screen
+      w = list[Math.floor(Math.random() * list.length)];
+      if (!words.some(function (x) { return x.key === w.key; })) break;
+      w = null;
+    }
+    if (!w) return false;
     var node = document.createElement('div');
     node.className = 'fw';
     node.style.setProperty('--c', w.color);
@@ -90,9 +119,10 @@
     node.appendChild(done); node.appendChild(rest);
     arena.appendChild(node);
     var maxX = Math.max(0, arena.clientWidth - node.offsetWidth - 8);
-    var o = { text: w.text, key: w.key, node: node, done: done, rest: rest, x: 4 + Math.random() * maxX, y: -30, progress: 0 };
+    var o = { text: w.text, key: w.key, node: node, done: done, rest: rest, x: 4 + Math.random() * maxX, y: -30, progress: 0, vf: fallFactor(w.key.length), kind: kind };
     words.push(o);
     place(o);
+    return true;
   }
 
   function place(o) { o.node.style.transform = 'translate(' + o.x + 'px,' + o.y + 'px)'; }
@@ -132,14 +162,16 @@
     if (paused) { last = ts; return; }
     var dt = Math.min(0.05, (ts - (last || ts)) / 1000);
     last = ts;
-    var speed = 62 + level * 10, h = arena.clientHeight;
+    var speed = levelSpeed(level), h = arena.clientHeight;
     elapsed += dt;
     spawnIn -= dt;
-    if (spawnIn <= 0) { spawn(); spawnIn = Math.max(0.6, 2.0 - level * 0.16);
-      hud.kpm.textContent = kpm(); }
+    if (spawnIn <= 0) {
+      spawnIn = spawn() ? spawnGap(level) : .25;               // full screen or no word available: look again shortly
+      hud.kpm.textContent = kpm();
+    }
     for (var i = words.length - 1; i >= 0; i--) {
       var o = words[i];
-      o.y += speed * dt;
+      o.y += speed * o.vf * dt;
       place(o);
       if (o.y > h - 30) { remove(o); loseLife(); if (!running) return; }
     }
