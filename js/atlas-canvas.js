@@ -454,7 +454,8 @@
       return best;
     }
     document.addEventListener('keydown', function (e) {
-      if (location.hash !== '#atlas-canvas' || !started || Core.lightboxOpen()) return;
+      // atlas.js closes the picture first on Esc (and calls preventDefault): that press belongs to the picture, not to the zoom
+      if (location.hash !== '#atlas-canvas' || !started || Core.lightboxOpen() || e.defaultPrevented) return;
       if (busy || animating) return;
       if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); zoomOut(); }
     });
