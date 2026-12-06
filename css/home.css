@@ -403,3 +403,6 @@ body.halo::before { filter: blur(14px); padding: 10px; opacity: .85; }      /* s
 .cert-note.on { color: var(--text); }
 .tl-certs[open] .cert { animation: cert-in .45s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i) * 55ms); }
 @keyframes cert-in { from { opacity: 0; transform: translateY(10px) scale(.7) rotate(-6deg); } }
+/* Atlas side panel is narrow: a neat 3 x 3 grid */
+.at-panel .cert-row { gap: 8px; }
+.at-panel .cert { width: 78px; height: 78px; }

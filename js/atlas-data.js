@@ -62,7 +62,7 @@
           sq('offer-catalog', 'Data catalog'),
           sq('offer-api', 'API services'),
           sq('offer-cloud', 'Cloud administration'),
-          n('certifications', 'Product certifications', [], { caption: 'how I learned the portfolio', images: [
+          n('certifications', 'Product certifications', [], { caption: 'how I learned the portfolio', certs: true, images: [
             pic('m-50-certificates.jpg', 'Qlik and Talend practitioner certifications (2023)', '© Qlik')] })
         ], { caption: 'to compare with competitors' })
       ]),

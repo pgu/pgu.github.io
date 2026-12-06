@@ -383,6 +383,7 @@
     var credit = (id === cur && !focusId && !selected && node.levelCredit) ? node.levelCredit : node.credit;
     if (credit) panelEl.appendChild(el('div', 'at-credit', 'Image: ' + credit));
     if (node.images && node.images.length) panelEl.appendChild(Core.gallery(node));
+    if (node.certs && window.App && App.certs) panelEl.appendChild(App.certs(false));
     var rel = D.links.filter(function (l) { return l.a === id || l.b === id; });
     if (rel.length) {
       panelEl.appendChild(el('h3', null, 'Linked elsewhere'));
