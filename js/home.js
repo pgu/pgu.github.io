@@ -65,6 +65,32 @@
     $('tl-expand').disabled = !details.length;
   }
 
+  /* ---------- certifications: a discreet, collapsed block; the badges slide in one after another when it opens ---------- */
+  var LEVEL = { Foundational: 'Foundational', Intermediate: 'Intermediate' };
+  function certs(track) {       // track: add to the timeline's expand-all list (not for the Atlas panel)
+    var det = el('details', 'tl-details tl-certs');
+    det.appendChild(el('summary', 'tl-more', 'Certifications (' + window.BADGES.length + ')'));
+    var row = el('div', 'cert-row'), note = el('p', 'cert-note', 'Hover or focus a badge to read it.');
+    note.setAttribute('aria-live', 'polite');
+    window.BADGES.forEach(function (b, i) {
+      var d = b.date.split('-'), when = MONTHS[+d[1] - 1] + ' ' + d[0];
+      var a = el('a', 'cert');
+      a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.setProperty('--i', i);
+      a.setAttribute('aria-label', b.name + ', ' + (LEVEL[b.level] || b.level) + ', ' + when + ' (opens Credly)');
+      var img = el('img'); img.src = 'pictures/badges/' + b.id + '.png'; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy';
+      a.appendChild(img);
+      function show() { note.textContent = b.name + ' · ' + (LEVEL[b.level] || b.level) + ' · ' + when + ' · verify on Credly ↗'; note.classList.add('on'); }
+      function hide() { note.textContent = 'Hover or focus a badge to read it.'; note.classList.remove('on'); }
+      a.addEventListener('pointerenter', show); a.addEventListener('focus', show);
+      a.addEventListener('pointerleave', hide); a.addEventListener('blur', hide);
+      row.appendChild(a);
+    });
+    det.appendChild(row); det.appendChild(note);
+    if (track) { details.push(det); det.addEventListener('toggle', syncExpandAll); }
+    return det;
+  }
+
   function renderTimeline() {
     var ol = $('timeline');
     ol.textContent = '';
@@ -94,6 +120,7 @@
         det.addEventListener('toggle', syncExpandAll);
         card.appendChild(det);
       }
+      if (j.certs && window.BADGES) card.appendChild(certs(true));
       if (j.tech.length) {
         var tt = el('div', 'tl-tech');
         j.tech.forEach(function (t) { tt.appendChild(techChip(t)); });
@@ -246,7 +273,7 @@
     window.dispatchEvent(new CustomEvent('viewchange', { detail: v }));
   }
 
-  window.App = { rich: rich, techChip: techChip, fmt: fmt, mIdx: mIdx, duration: duration, NOW_M: NOW_M, MONTHS: MONTHS };
+  window.App = { certs: certs, rich: rich, techChip: techChip, fmt: fmt, mIdx: mIdx, duration: duration, NOW_M: NOW_M, MONTHS: MONTHS };
 
   // skip link: move focus to the content without touching the hash (the hash picks the view)
   document.querySelector('.skip-link').addEventListener('click', function (e) {

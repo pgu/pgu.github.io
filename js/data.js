@@ -81,7 +81,7 @@ window.JOBS = [
     tech: ['Figma', 'Miro', 'User research', 'Market intelligence', 'DataOps', 'FinOps', 'Semantic layer', 'MCP', 'AI agents', 'AI-assisted UX', 'Data catalog', 'Data quality']
   },
   {
-    id: 'qlik-swe', geo: ['nantes'], kind: 'work', org: 'Qlik', role: 'Principal Software Engineer',
+    id: 'qlik-swe', geo: ['nantes'], kind: 'work', certs: true, org: 'Qlik', role: 'Principal Software Engineer',
     start: [2023, 5], end: [2025, 5], place: 'Nantes, France',
     blurb: 'Front-end engineer on API Designer, working closely with UX and Product.',
     points: [

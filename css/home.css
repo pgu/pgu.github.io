@@ -391,3 +391,15 @@ body.halo::before, body.halo::after {
 body.halo::before { filter: blur(14px); padding: 10px; opacity: .85; }      /* soft glow under the sharp ring */
 @keyframes halo-spin { to { --halo-a: 360deg; } }
 @keyframes halo-in { from { opacity: 0; } }
+
+/* ---- certifications (timeline): collapsed by default, badges slide in one after another ---- */
+.tl-certs { margin-top: 8px; }
+.cert-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
+.cert { display: block; width: 56px; height: 56px; border-radius: 12px; transition: transform .2s ease, filter .2s ease; }
+.cert img { display: block; width: 100%; height: 100%; }
+.cert:hover, .cert:focus-visible { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 6px 10px #0009); }
+.cert:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cert-note { margin: 4px 0 0; min-height: 1.4em; font-size: 13px; color: var(--muted); transition: color .2s; }
+.cert-note.on { color: var(--text); }
+.tl-certs[open] .cert { animation: cert-in .45s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes cert-in { from { opacity: 0; transform: translateY(10px) scale(.7) rotate(-6deg); } }
