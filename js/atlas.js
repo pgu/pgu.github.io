@@ -508,7 +508,7 @@
     if (credit) panelEl.appendChild(el('div', 'at-credit', 'Image: ' + credit));
     var hasImgs = node.images && node.images.length;
     if (hasImgs) panelEl.appendChild(gallery(node));
-    if (node.certs && window.App && App.certs) panelEl.appendChild(App.certs(false));     // discreet, collapsed badge strip
+    if (node.certs && window.App && App.certs) panelEl.appendChild(App.certs(false, [node.certs]));     // discreet, collapsed badge strip
 
     var rel = D.links.map(function (l, i) { return { l: l, i: i }; }).filter(function (k) {
       return k.l.a === nid || k.l.b === nid;     // a link belongs to the nodes it names, not to their ancestors

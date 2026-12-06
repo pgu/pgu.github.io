@@ -62,7 +62,7 @@
           sq('offer-catalog', 'Data catalog'),
           sq('offer-api', 'API services'),
           sq('offer-cloud', 'Cloud administration'),
-          n('certifications', 'Product certifications', [], { caption: 'how I learned the portfolio', certs: true, images: [
+          n('certifications', 'Product certifications', [], { caption: 'how I learned the portfolio', certs: 'qlik', images: [
             pic('m-50-certificates.jpg', 'Qlik and Talend practitioner certifications (2023)', '© Qlik')] })
         ], { caption: 'to compare with competitors' })
       ]),
@@ -312,7 +312,7 @@
           n('java-build', 'Build and CI/CD', [sq('maven', 'Maven'), sq('jenkins-java', 'Jenkins')])
         ])
       ], { hue: 340 })
-    ], { hue: 28 })
+    ], { hue: 28, certs: 'bs' })
   ], {
     hue: 265, discreet: true,
     // one small pin among the city lights, in western France (Nantes), not the centre of the planet
