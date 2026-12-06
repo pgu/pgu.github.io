@@ -378,3 +378,16 @@ button.at-tick:hover i { background: var(--accent); }
 .skip-link { position: absolute; left: 12px; top: -48px; z-index: 2000; padding: 8px 14px; background: var(--accent); color: var(--bg); border-radius: 8px; font-weight: 700; }
 .skip-link:focus { top: 10px; text-decoration: none; }
 main:focus { outline: none; }
+
+/* rainbow halo around the window while the hidden toggle is unlocked: a rotating conic gradient, cut down to a ring by a mask */
+@property --halo-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+body.halo::before, body.halo::after {
+  content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; padding: 4px;
+  background: conic-gradient(from var(--halo-a), #ff3b6b, #ffb23b, #e8ff3b, #3bff8a, #3bd5ff, #6b5bff, #d43bff, #ff3b6b);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: halo-spin 6s linear infinite, halo-in .6s ease-out;
+}
+body.halo::before { filter: blur(14px); padding: 10px; opacity: .85; }      /* soft glow under the sharp ring */
+@keyframes halo-spin { to { --halo-a: 360deg; } }
+@keyframes halo-in { from { opacity: 0; } }
