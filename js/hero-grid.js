@@ -6,7 +6,7 @@
   var CELL = 28;                 // grid pitch in px
   var RADIUS = 120;              // reach of the pointer in px
   var FADE = 1.5;                // seconds for a lit cell to go back to a dot
-  var DOT = 1.6, BIG = 13;       // dot size and full square size in px
+  var DOT = 1.6, BIG = 10;       // dot size and full square size in px
   // colour by intensity (1 = just touched): lime -> sage -> steel blue -> deep blue
   var STOPS = [[0, [27, 47, 154]], [.22, [47, 79, 168]], [.45, [88, 122, 154]], [.72, [165, 201, 138]], [1, [217, 247, 122]]];
   var BASE = 'rgba(141,155,184,.32)';
