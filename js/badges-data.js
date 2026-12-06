@@ -11,3 +11,36 @@ window.BADGES = [
   { id: "talend-api-services-developer-practitioner", name: "Talend API Services Developer Practitioner", level: "Intermediate", date: "2023-03-23", url: "https://www.credly.com/badges/ae411272-f5ba-40d2-90df-18de5b53ea3c/public_url" },
   { id: "talend-data-catalog-implementer-practitioner", name: "Talend Data Catalog Implementer Practitioner", level: "Intermediate", date: "2023-03-23", url: "https://www.credly.com/badges/d3008c59-f534-498b-b2a0-65250dcc0909/public_url" },
 ];
+
+// Other certifications. Each entry has two pictures shown one after the other in the lightbox: an introduction
+// (the programme content, or the badge) first, then the resulting certificate. Images are local copies.
+(function () {
+  var IMG = 'pictures/certifs/';
+  function pair(id, org, title, intro, cert) {
+    return { id: id, org: org, title: title, pictures: [
+      { src: IMG + id + '-intro.jpg', title: org + ' · ' + title + ' — ' + intro },
+      { src: IMG + id + '.jpg', title: org + ' · ' + title + ' — ' + cert }] };
+  }
+  window.CERTS = {
+    ux: [pair('nng', 'Nielsen Norman Group', 'UX Certified', 'the badge', 'certificate in User Experience (June 2023)')],
+    bs: [
+      pair('berkeley-scp', 'UC Berkeley Executive Education', 'Structuring Complex Projects', 'programme content', 'certificate'),
+      pair('columbia-cmc', 'Columbia Business School', 'Capitalizing on Macroeconomic Change', 'programme content', 'certificate'),
+      pair('columbia-sbo', 'Columbia Business School', 'Seizing Breakthrough Opportunities', 'programme content', 'certificate'),
+      pair('darden-eydf', 'UVA Darden', 'Expanding Your Data Fluency', 'programme content', 'certificate'),
+      pair('duke-ctpw', 'Duke Corporate Education', 'Connecting Team Purpose with Work', 'programme content', 'certificate'),
+      pair('execonline-img', 'ExecOnline', 'Implementing Metrics for Growth', 'programme content', 'certificate'),
+      pair('imd-eodc', 'IMD', 'Enhancing Organizational Data Capabilities', 'programme content', 'certificate'),
+      pair('ivey-cedt', 'Ivey Business School', 'Collaborating Effectively with Data Teams', 'programme content', 'certificate'),
+      pair('mit-tlt', 'MIT Management Executive Education', 'Thinking Like a Technologist', 'programme content', 'certificate'),
+      pair('stanford-ldp', 'Stanford Graduate School of Business', 'Leveraging Different Perspectives', 'programme content', 'certificate'),
+      pair('wharton-des', 'Wharton', 'Designing Effective Surveys', 'programme content', 'certificate'),
+      pair('wharton-lmlb', 'Wharton', 'Leveraging Machine Learning for Business', 'programme content', 'certificate'),
+      pair('wharton-mff', 'Wharton', 'Mastering Finance Fundamentals', 'programme content', 'certificate'),
+      pair('wharton-qmf', 'Wharton', 'Quantitative Modeling Fundamentals', 'programme content', 'certificate'),
+      pair('wharton-stcce', 'Wharton', 'Selling Through Customer Centricity', 'programme content', 'certificate'),
+      pair('wharton-ucn', 'Wharton', 'Understanding Customer Needs', 'programme content', 'certificate'),
+      pair('yale-scdm', 'Yale School of Management', 'Simplifying Complex Decision-Making', 'programme content', 'certificate')
+    ]
+  };
+})();

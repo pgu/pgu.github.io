@@ -65,12 +65,12 @@
     $('tl-expand').disabled = !details.length;
   }
 
-  /* ---------- certifications: a discreet, collapsed block; the badges slide in one after another when it opens ---------- */
+  /* ---------- certifications: a discreet, collapsed block; the items slide in one after another when it opens ---------- */
   var LEVEL = { Foundational: 'Foundational', Intermediate: 'Intermediate' };
-  function certs(track) {       // track: add to the timeline's expand-all list (not for the Atlas panel)
-    var det = el('details', 'tl-details tl-certs');
-    det.appendChild(el('summary', 'tl-more', 'Certifications (' + window.BADGES.length + ')'));
-    var row = el('div', 'cert-row'), note = el('p', 'cert-note', 'Hover or focus a badge to read it.');
+  var HINT = 'Hover or focus a badge to read it.';
+
+  function credlyBadges() {          // Qlik / Talend badges: each one links to its public Credly page
+    var wrap = el('div', 'cert-group'), row = el('div', 'cert-row'), note = el('p', 'cert-note', HINT);
     note.setAttribute('aria-live', 'polite');
     window.BADGES.forEach(function (b, i) {
       var d = b.date.split('-'), when = MONTHS[+d[1] - 1] + ' ' + d[0];
@@ -81,12 +81,71 @@
       var img = el('img'); img.src = 'pictures/badges/' + b.id + '.png'; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy';
       a.appendChild(img);
       function show() { note.textContent = b.name + ' · ' + (LEVEL[b.level] || b.level) + ' · ' + when + ' · verify on Credly ↗'; note.classList.add('on'); }
-      function hide() { note.textContent = 'Hover or focus a badge to read it.'; note.classList.remove('on'); }
+      function hide() { note.textContent = HINT; note.classList.remove('on'); }
       a.addEventListener('pointerenter', show); a.addEventListener('focus', show);
       a.addEventListener('pointerleave', hide); a.addEventListener('blur', hide);
       row.appendChild(a);
     });
-    det.appendChild(row); det.appendChild(note);
+    wrap.appendChild(row); wrap.appendChild(note);
+    return wrap;
+  }
+
+  // a picture pair (introduction first, then the certificate) opens in the lightbox; click or arrow keys for the second one
+  function openPair(entry) { if (window.AtlasCore && AtlasCore.openPictures) AtlasCore.openPictures(entry.pictures, 0); }
+
+  function uxBadges() {              // the badge is the introduction, the certificate is revealed on click
+    var row = el('div', 'cert-row');
+    window.CERTS.ux.forEach(function (c, i) {
+      var b = el('button', 'cert'); b.type = 'button'; b.style.setProperty('--i', i);
+      b.title = c.org + ' · ' + c.title + ' — click for the certificate';
+      b.setAttribute('aria-label', c.org + ', ' + c.title + ' (opens the certificate)');
+      var img = el('img'); img.src = c.pictures[0].src; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy';
+      b.appendChild(img);
+      b.addEventListener('click', function () { openPair(c); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function schoolChips() {           // programme introduction first, then the certificate
+    var box = el('div', 'cert-chips');
+    window.CERTS.bs.forEach(function (c, i) {
+      var b = el('button', 'cert-chip'); b.type = 'button'; b.style.setProperty('--i', i);
+      b.appendChild(el('b', null, c.org.replace(/ (Executive Education|Business School|Graduate School of Business|School of Management|Corporate Education)$/, '')));
+      b.appendChild(document.createTextNode(' · ' + c.title));
+      b.title = c.org + ' — click for the programme, then the certificate';
+      b.addEventListener('click', function () { openPair(c); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  // groups: any of 'qlik', 'ux', 'bs' (the timeline shows all three, an Atlas node one of them)
+  function certs(track, groups) {    // track: add to the timeline's expand-all list (not for the Atlas panel)
+    groups = (groups || ['qlik', 'ux', 'bs']).filter(function (g) { return g === 'qlik' ? window.BADGES : window.CERTS; });
+    var counts = { qlik: (window.BADGES || []).length, ux: ((window.CERTS || {}).ux || []).length, bs: ((window.CERTS || {}).bs || []).length };
+    var one = groups.length === 1 && groups[0];
+    var title = one === 'qlik' ? 'Certifications (' + counts.qlik + ')' : one === 'ux' ? 'UX certification' :
+      one === 'bs' ? 'Business school programmes (' + counts.bs + ')' :
+      'Certifications (' + groups.reduce(function (n, g) { return n + counts[g]; }, 0) + ')';
+    var det = el('details', 'tl-details tl-certs');
+    det.appendChild(el('summary', 'tl-more', title));
+    groups.forEach(function (g) {
+      if (g === 'qlik') {
+        if (!one) det.appendChild(el('p', 'cert-label', 'Qlik & Talend'));
+        det.appendChild(credlyBadges());
+      } else if (g === 'ux') {
+        if (!one) det.appendChild(el('p', 'cert-label', 'User experience'));
+        det.appendChild(uxBadges());
+      } else if (one) {
+        det.appendChild(schoolChips());
+      } else {                         // inside the timeline block: one more level of disclosure
+        var sub = el('details', 'tl-details cert-sub');
+        sub.appendChild(el('summary', 'tl-more', 'Business school programmes (' + counts.bs + ')'));
+        sub.appendChild(schoolChips());
+        det.appendChild(sub);
+      }
+    });
     if (track) { details.push(det); det.addEventListener('toggle', syncExpandAll); }
     return det;
   }

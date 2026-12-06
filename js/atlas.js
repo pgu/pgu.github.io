@@ -347,8 +347,13 @@
   }
 
   document.addEventListener('keydown', function (e) {
+    if (!lb.hidden) {     // works on every view: the timeline opens the same lightbox
+      if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
+      return;
+    }
     if (location.hash !== '#atlas' && location.hash !== '#atlas-canvas') return;
-    if (!lb.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); } return; }
     if (location.hash !== '#atlas' || busy || animating) return;
     if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); zoomOut(); }
   });
@@ -435,9 +440,18 @@
     }
   });
 
-  function openLightbox(im) { lb.classList.toggle('restricted', !!im.blur); lbImg.src = im.src; lbImg.alt = im.title; lbCap.textContent = caption(im) + '   ·   click or Esc to close'; lb.hidden = false; }
+  var lbSet = [], lbIdx = 0;      // a lightbox shows one picture, or a short sequence (introduction, then certificate)
+  function showLightbox() {
+    var im = lbSet[lbIdx], multi = lbSet.length > 1;
+    lb.classList.toggle('restricted', !!im.blur); lbImg.src = im.src; lbImg.alt = im.title;
+    lbCap.textContent = caption(im) + (multi ? '   ·   ' + (lbIdx + 1) + '/' + lbSet.length + '   ·   click or arrow keys for the next, Esc to close' : '   ·   click or Esc to close');
+    lb.hidden = false;
+  }
+  function openPictures(list, idx) { lbSet = list; lbIdx = idx || 0; showLightbox(); }
+  function openLightbox(im) { openPictures([im], 0); }
   function closeLightbox() { lb.hidden = true; lbImg.removeAttribute('src'); }
-  lb.addEventListener('click', closeLightbox);
+  function stepLightbox(d) { var i = lbIdx + d; if (i >= 0 && i < lbSet.length) { lbIdx = i; showLightbox(); } }
+  lb.addEventListener('click', function () { if (lbIdx < lbSet.length - 1) stepLightbox(1); else closeLightbox(); });
 
   function gallery(node) {
     var gal = el('div', 'at-gallery');
@@ -572,7 +586,7 @@
   window.AtlasCore = {
     D: D, byId: byId, parent: parent, depthOf: depthOf, maxDepth: maxDepth, START: START, titleCount: titleCount,
     hasKids: hasKids, pathTo: pathTo, childOfAncestor: childOfAncestor, inSubtree: inSubtree, layoutOf: layoutOf,
-    TIME: TIME, setPicture: setPicture, buildNode: buildNode, gallery: gallery, el: el, caption: caption,
+    TIME: TIME, openPictures: openPictures, setPicture: setPicture, buildNode: buildNode, gallery: gallery, el: el, caption: caption,
     lightboxOpen: function () { return !lb.hidden; }
   };
 })();
