@@ -388,7 +388,8 @@ body.halo::before, body.halo::after {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: halo-spin 6s linear infinite, halo-in .6s ease-out;
 }
-body.halo::before { filter: blur(14px); padding: 10px; opacity: .85; }      /* soft glow under the sharp ring */
+body.halo::before { padding: 4px; }                                        /* sharp ring */
+body.halo::after { padding: 22px; opacity: .28; filter: blur(6px); }       /* faint wide glow: reads as one soft edge, not a second border */
 @keyframes halo-spin { to { --halo-a: 360deg; } }
 @keyframes halo-in { from { opacity: 0; } }
 
