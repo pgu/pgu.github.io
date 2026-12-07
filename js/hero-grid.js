@@ -7,8 +7,8 @@
   var RADIUS = 120;              // reach of the pointer in px
   var FADE = 1.5;                // seconds for a lit cell to go back to a dot
   var DOT = 1.6, BIG = 10;       // dot size and full square size in px
-  // colour by intensity (1 = just touched): lime -> sage -> steel blue -> deep blue
-  var STOPS = [[0, [27, 47, 154]], [.22, [47, 79, 168]], [.45, [88, 122, 154]], [.72, [165, 201, 138]], [1, [217, 247, 122]]];
+  // rainbow: each cell takes the hue the pointer had when it lit it, so the trail is a spectrum that drifts as you move
+  var HUE_STEP = 2.5;            // degrees of hue per pointer event
   var BASE = 'rgba(141,155,184,.32)';
 
   var cv = document.createElement('canvas');
@@ -17,7 +17,7 @@
   hero.insertBefore(cv, hero.firstChild);
   var ctx = cv.getContext('2d');
 
-  var w = 0, h = 0, cols = 0, rows = 0, dpr = 1, heat = [], speed = [];
+  var w = 0, h = 0, cols = 0, rows = 0, dpr = 1, heat = [], speed = [], hue = [], phase = 0;
   var raf = 0, last = 0, active = 0;
 
   function resize() {
@@ -28,20 +28,15 @@
     cols = Math.ceil(w / CELL); rows = Math.ceil(h / CELL);
     heat = new Float32Array(cols * rows);
     speed = new Float32Array(cols * rows);
+    hue = new Float32Array(cols * rows);
     for (var i = 0; i < speed.length; i++) speed[i] = .75 + Math.random() * .5;   // each cell fades at its own pace
     active = 0;
     draw();
   }
 
-  function colour(t) {
-    for (var i = 1; i < STOPS.length; i++) {
-      if (t <= STOPS[i][0]) {
-        var a = STOPS[i - 1], b = STOPS[i], k = (t - a[0]) / (b[0] - a[0]);
-        return 'rgb(' + Math.round(a[1][0] + (b[1][0] - a[1][0]) * k) + ',' +
-          Math.round(a[1][1] + (b[1][1] - a[1][1]) * k) + ',' + Math.round(a[1][2] + (b[1][2] - a[1][2]) * k) + ')';
-      }
-    }
-    return 'rgb(217,247,122)';
+  function colour(t, hu) {
+    // fresh = bright and saturated, fading = deeper and less vivid
+    return 'hsl(' + Math.round(hu) + ',' + Math.round(55 + 40 * t) + '%,' + Math.round(42 + 20 * t) + '%)';
   }
 
   function draw() {
@@ -54,7 +49,7 @@
         if (t < .02) { ctx.fillRect(cx - DOT / 2, cy - DOT / 2, DOT, DOT); continue; }
         var e = t * t * (3 - 2 * t);                          // smoothstep: eases in and out
         var s = DOT + (BIG - DOT) * e, rad = Math.max(1.5, s / 2 * (1 - Math.min(1, e * 1.6)) + 2.5);
-        ctx.fillStyle = colour(t);
+        ctx.fillStyle = colour(t, hue[y * cols + x]);
         ctx.globalAlpha = .35 + .65 * Math.min(1, t * 2);
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(cx - s / 2, cy - s / 2, s, s, rad); else ctx.rect(cx - s / 2, cy - s / 2, s, s);
@@ -83,7 +78,7 @@
         var dx = x * CELL + CELL / 2 - px, dy = y * CELL + CELL / 2 - py, d = Math.sqrt(dx * dx + dy * dy);
         if (d > RADIUS) continue;
         var v = 1 - d / RADIUS;
-        if (v > heat[y * cols + x]) heat[y * cols + x] = v;
+        if (v > heat[y * cols + x]) { heat[y * cols + x] = v; hue[y * cols + x] = phase; }
       }
     }
     if (!raf) raf = requestAnimationFrame(tick);
@@ -91,6 +86,7 @@
 
   hero.addEventListener('pointermove', function (e) {
     var r = cv.getBoundingClientRect();
+    phase = (phase + HUE_STEP) % 360;
     touch(e.clientX - r.left, e.clientY - r.top);
   });
 
