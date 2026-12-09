@@ -52,7 +52,7 @@
       n('competitor-analysis', 'Competitor analysis', [
         sq('competitors', 'Competitor products'),
         sq('competitor-swot', 'Competitor SWOT', 'competitive cards in the app'),
-        n('data-cartography', 'Data management cartography', [], { caption: 'my own app', images: [
+        n('data-cartography', 'Data management cartography', [], { images: [
           pic('m-30-data-management-app.jpg', 'Data Management Cartography: the base layout, competitors listed on top', '© Pascal Guilcher (own app)'),
           pic('m-31-data-management-with-competitors.jpg', 'The same cartography filled in with competitor information (partial view)', '© Pascal Guilcher (own app)')] }),
         n('our-offering', 'Our offering', [
