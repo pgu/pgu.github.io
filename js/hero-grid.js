@@ -1,8 +1,6 @@
-// Header background: a grid of dots. Under the pointer they grow into coloured squares, then fade back to dots.
+// Page background: a grid of dots across the whole window. Under the pointer they grow into rainbow squares, then fade back to dots.
+// The canvas is fixed behind the content, so it shows in the header and in the margins and gaps around the views.
 (function () {
-  var hero = document.querySelector('.hero');
-  if (!hero) return;
-
   var CELL = 28;                 // grid pitch in px
   var RADIUS = 120;              // reach of the pointer in px
   var FADE = 1.5;                // seconds for a lit cell to go back to a dot
@@ -14,16 +12,15 @@
   var cv = document.createElement('canvas');
   cv.className = 'hero-grid';
   cv.setAttribute('aria-hidden', 'true');
-  hero.insertBefore(cv, hero.firstChild);
+  document.body.insertBefore(cv, document.body.firstChild);
   var ctx = cv.getContext('2d');
 
   var w = 0, h = 0, cols = 0, rows = 0, dpr = 1, heat = [], speed = [], hue = [], phase = 0;
   var raf = 0, last = 0, active = 0;
 
   function resize() {
-    var r = hero.getBoundingClientRect();
     dpr = window.devicePixelRatio || 1;
-    w = Math.round(r.width); h = Math.round(r.height);
+    w = window.innerWidth; h = window.innerHeight;
     cv.width = w * dpr; cv.height = h * dpr;
     cols = Math.ceil(w / CELL); rows = Math.ceil(h / CELL);
     heat = new Float32Array(cols * rows);
@@ -84,12 +81,12 @@
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
-  hero.addEventListener('pointermove', function (e) {
-    var r = cv.getBoundingClientRect();
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
     phase = (phase + HUE_STEP) % 360;
-    touch(e.clientX - r.left, e.clientY - r.top);
+    touch(e.clientX, e.clientY);
   });
 
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(hero); else window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize);
   resize();
 })();
