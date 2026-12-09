@@ -60,7 +60,7 @@
     var d = rel[n.id], g = sv('g', { 'class': 'ag-node d' + Math.min(d, 4), transform: 'translate(' + pos[n.id].x + ',' + pos[n.id].y + ')' });
     g.appendChild(sv('circle', { 'class': 'ag-pulse', r: 14 }));
     g.appendChild(sv('circle', { 'class': 'ag-dot', r: Math.max(3, 8 - d), fill: colour(n, 62) }));
-    var t = sv('text', { 'class': 'ag-lab', y: -(Math.max(3, 8 - d) + 5) }); t.textContent = n.title; g.appendChild(t);
+    var t = sv('text', { 'class': 'ag-lab' }); t.textContent = n.title; g.appendChild(t);
     var tt = sv('title', {}); tt.textContent = n.title; g.appendChild(tt);
     g.addEventListener('click', function (e) { e.stopPropagation(); if (!moved) select(n.id); });
     gNodes.appendChild(g); nodeEls[n.id] = g;
@@ -71,7 +71,9 @@
   var vb = { x: base.x, y: base.y, w: base.w, h: base.h }, camRaf = 0, moved = false;
   function applyVB() {
     svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
-    var k = base.w / vb.w;                                 // labels appear as you zoom in
+    var k = base.w / vb.w, px = svg.getBoundingClientRect().width;
+    if (px) svg.style.setProperty('--u', vb.w / px);       // user units per screen pixel: labels keep a constant size while zooming
+    // labels appear as you zoom in
     svg.setAttribute('class', 'ag-svg z' + (k >= 4 ? 3 : k >= 2.4 ? 2 : k >= 1.5 ? 1 : 0) + (selId ? ' has-sel' : ''));
   }
   // keep the viewBox at the aspect ratio of the box it is drawn in
@@ -156,13 +158,17 @@
   var selId = null;
   function select(id) {
     selId = id;
-    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].setAttribute('class', nodeEls[k].getAttribute('class').replace(/ (sel|path)/g, '')); });
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].setAttribute('class', nodeEls[k].getAttribute('class').replace(/ (sel|path|kid)/g, '')); });
     Object.keys(edgeEls).forEach(function (k) { edgeEls[k].setAttribute('class', 'ag-edge'); });
     if (!id) { detail.hidden = true; applyVB(); renderResults(); return; }
     var path = Core.pathTo(id).filter(function (x) { return inGraph[x]; });
     path.forEach(function (x) {
       nodeEls[x].setAttribute('class', nodeEls[x].getAttribute('class') + (x === id ? ' sel' : ' path'));
       if (edgeEls[x]) edgeEls[x].setAttribute('class', 'ag-edge path');
+    });
+    byId[id].children.forEach(function (c) {                // the children light up like the ancestors
+      nodeEls[c.id].setAttribute('class', nodeEls[c.id].getAttribute('class') + ' kid');
+      edgeEls[c.id].setAttribute('class', 'ag-edge path');
     });
     gNodes.appendChild(nodeEls[id]);                        // on top
     var n = byId[id];
@@ -174,7 +180,12 @@
     detail.appendChild(go);
     detail.appendChild(el('div', 'ag-d-n', 'Not this one? Pick another result, or click the empty map.'));
     applyVB(); renderResults();
-    flyTo(pos[id].x, pos[id].y, Math.max(2.6, base.w / vb.w));
+    // frame the node and its children together, close enough for their labels to be readable
+    var pts = [pos[id]].concat(byId[id].children.map(function (c) { return pos[c.id]; }));
+    var x0 = Math.min.apply(null, pts.map(function (q) { return q.x; })), x1 = Math.max.apply(null, pts.map(function (q) { return q.x; }));
+    var y0 = Math.min.apply(null, pts.map(function (q) { return q.y; })), y1 = Math.max.apply(null, pts.map(function (q) { return q.y; }));
+    var span = Math.max(x1 - x0, y1 - y0, 40);
+    flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.min(8, Math.max(2.6, base.w / (span * 2.2))));
   }
   function goSelected() { if (!selId) return; var id = selId; close(); Core.goToNode(id); }
 

@@ -451,12 +451,12 @@ body.ag-open { overflow: hidden; }
 .ag-node { cursor: pointer; }
 .ag-dot { stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .ag-pulse { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; vector-effect: non-scaling-stroke; }
-.ag-lab { display: none; font-size: 11px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
+.ag-lab { display: none; font-size: calc(var(--u, 1) * 11px); transform: translateY(calc(var(--u, 1) * -12px)); fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: calc(var(--u, 1) * 3px); pointer-events: none; }
 .ag-node.d0 .ag-lab, .ag-node.d1 .ag-lab, .z1 .ag-node.d2 .ag-lab, .z2 .ag-node.d3 .ag-lab, .z3 .ag-node .ag-lab,
-.ag-node:hover .ag-lab, .ag-node.sel .ag-lab, .ag-node.path .ag-lab { display: block; }
-.ag-node.sel .ag-lab { font-size: 14px; font-weight: 700; fill: var(--accent); }
+.ag-node:hover .ag-lab, .ag-node.sel .ag-lab, .ag-node.path .ag-lab, .ag-node.kid .ag-lab { display: block; }
+.ag-node.sel .ag-lab { font-size: calc(var(--u, 1) * 14px); font-weight: 700; fill: var(--accent); }
 .has-sel .ag-node, .has-sel .ag-edge, .has-sel .ag-link { opacity: .22; }
-.has-sel .ag-node.sel, .has-sel .ag-node.path, .has-sel .ag-edge.path { opacity: 1; }
+.has-sel .ag-node.sel, .has-sel .ag-node.path, .has-sel .ag-node.kid, .has-sel .ag-edge.path { opacity: 1; }
 .ag-edge.path { stroke: var(--accent); stroke-width: 2; }
 .ag-node.sel .ag-dot { stroke: var(--accent); stroke-width: 3; }
 .ag-node.sel .ag-pulse { animation: ag-pulse 1.4s ease-out infinite; }
