@@ -332,12 +332,14 @@
     seq.then(function () { busy = false; if (then) then(); });
   }
   function jumpToLink(other) {       // the level that shows `other`, then a pulse on it
+    if (busy || animating || trans) return;
     var dest = hasKids(other) ? parent[other] || other : parent[other];
     var arrive = function () { pulse = { id: other, t0: performance.now() }; cv.requestPaint(); };
     if (dest === cur) { arrive(); return; }
     backTo = { id: cur, title: byId[cur].title };
     goTo(dest, arrive);
   }
+  Core.goToNodeCanvas = jumpToLink;      // used by the graph search (atlas-graph.js)
   function nodeAt(p) {
     var best = null;
     hits.forEach(function (h) { var d = Math.hypot(h.x - p.x, h.y - p.y); if (d <= h.r && (!best || d < best.d)) best = { h: h, d: d }; });

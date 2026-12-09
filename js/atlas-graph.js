@@ -2,8 +2,8 @@
 // and a "Go to this node" action that sends the Atlas view there. Plain SVG, no dependencies.
 (function () {
   var Core = window.AtlasCore, D = window.ATLAS;
-  var btn = document.getElementById('at-graph-btn');
-  if (!Core || !btn) return;
+  var btns = ['at-graph-btn', 'ac-graph-btn'].map(function (i) { return document.getElementById(i); }).filter(Boolean);
+  if (!Core || !btns.length) return;
   var byId = Core.byId, parent = Core.parent, SVGNS = 'http://www.w3.org/2000/svg';
   var ROOT = Core.START, RING = 120;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -187,7 +187,7 @@
     var span = Math.max(x1 - x0, y1 - y0, 40);
     flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.min(8, Math.max(2.6, base.w / (span * 2.2))));
   }
-  function goSelected() { if (!selId) return; var id = selId; close(); Core.goToNode(id); }
+  function goSelected() { if (!selId) return; var id = selId; close(); (location.hash === '#atlas-canvas' && Core.goToNodeCanvas ? Core.goToNodeCanvas : Core.goToNode)(id); }
 
   /* ---------- open / close ---------- */
   var opener = null;
@@ -202,7 +202,7 @@
     ov.hidden = true; document.body.classList.remove('ag-open');
     if (opener && opener.focus) opener.focus();
   }
-  btn.addEventListener('click', open);
+  btns.forEach(function (b) { b.addEventListener('click', open); });
   closeBtn.addEventListener('click', close);
   if (window.ResizeObserver) new ResizeObserver(function () { if (!ov.hidden) { fitRatio(); applyVB(); } }).observe(wrap);
 
