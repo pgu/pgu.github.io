@@ -363,7 +363,8 @@
     { a: 'trend-architecture', b: 'data-arch', label: 'same subject, two sources' },
     { a: 'loading-states', b: 'frontend-perf', label: 'perceived vs real speed' },
     { a: 'error-states', b: 'response-codes', label: 'the HTTP errors behind the messages' },
-    { a: 'happy-path', b: 'leading', label: 'the metric that tells whether it works' }
+    { a: 'happy-path', b: 'leading', label: 'the metric that tells whether it works' },
+    { a: 'tech-watch', b: 'analysis-sources', label: 'the sources that feed the watch' }
   ];
 
   // The very top: deep space. One tiny patch of sky holds thousands of galaxies; ours is one of them.

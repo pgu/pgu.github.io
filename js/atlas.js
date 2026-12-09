@@ -415,7 +415,7 @@
   lb.hidden = true; lb.appendChild(lbImg); lb.appendChild(lbCap); document.body.appendChild(lb);
   function caption(im) { return im.title + (im.credit ? ' — ' + im.credit : ''); }
   // Restricted pictures are blurred by default. The toggle that lifts the blur stays hidden until the Konami code is
-  // typed on this view; nothing is remembered between visits, so every visitor starts blurred.
+  // typed on this view. Whether it is unlocked is remembered in this browser (localStorage); the blur itself is not: it always starts on.
   var konamiOnly = [].slice.call(document.querySelectorAll('.js-konami-only'));      // controls that stay hidden until the code is typed
   var blurBoxes = [].slice.call(document.querySelectorAll('.js-blur')), blurWraps = [].slice.call(document.querySelectorAll('.js-blur-wrap'));
   try { localStorage.removeItem('pgu-atlas-blur'); } catch (e) {}      // drop the old remembered choice
@@ -424,6 +424,16 @@
     b.addEventListener('change', function () { blurBoxes.forEach(function (x) { x.checked = b.checked; }); applyBlur(); });
   });
   applyBlur();
+
+  var UNLOCK_KEY = 'pgu-konami';
+  function setUnlocked(show, animate) {
+    document.body.classList.toggle('halo', show);  // rainbow halo around the window while unlocked
+    konamiOnly.forEach(function (b) { b.hidden = !show; if (show && animate) { b.classList.remove('konami'); void b.offsetWidth; b.classList.add('konami'); } });
+    blurWraps.forEach(function (w) { w.hidden = !show; if (show && animate) { w.classList.remove('konami'); void w.offsetWidth; w.classList.add('konami'); } });
+    if (!show) { blurBoxes.forEach(function (b) { b.checked = true; }); applyBlur(); }
+    try { if (show) localStorage.setItem(UNLOCK_KEY, '1'); else localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+  }
+  try { if (localStorage.getItem(UNLOCK_KEY) === '1') setUnlocked(true, false); } catch (e) {}      // restore after a reload
 
   var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'], kpos = 0;
   document.addEventListener('keydown', function (e) {
@@ -434,11 +444,7 @@
     if (kpos === KONAMI.length) {
       kpos = 0;
       if (window.console && console.log) console.log('%cYou know your classics :)', 'font: 700 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #38bdf8;');
-      var show = blurWraps[0].hidden;               // typing it again hides the toggle (and puts the blur back)
-      document.body.classList.toggle('halo', show);  // rainbow halo around the window while unlocked
-      konamiOnly.forEach(function (b) { b.hidden = !show; });
-      blurWraps.forEach(function (w) { w.hidden = !show; if (show) { w.classList.remove('konami'); void w.offsetWidth; w.classList.add('konami'); } });
-      if (!show) { blurBoxes.forEach(function (b) { b.checked = true; }); applyBlur(); }
+      setUnlocked(blurWraps[0].hidden, true);        // typing it again locks everything back (and puts the blur back)
     }
   });
 
