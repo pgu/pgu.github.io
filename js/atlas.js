@@ -416,6 +416,7 @@
   function caption(im) { return im.title + (im.credit ? ' — ' + im.credit : ''); }
   // Restricted pictures are blurred by default. The toggle that lifts the blur stays hidden until the Konami code is
   // typed on this view; nothing is remembered between visits, so every visitor starts blurred.
+  var konamiOnly = [].slice.call(document.querySelectorAll('.js-konami-only'));      // controls that stay hidden until the code is typed
   var blurBoxes = [].slice.call(document.querySelectorAll('.js-blur')), blurWraps = [].slice.call(document.querySelectorAll('.js-blur-wrap'));
   try { localStorage.removeItem('pgu-atlas-blur'); } catch (e) {}      // drop the old remembered choice
   function applyBlur() { document.body.classList.toggle('at-reveal', !blurBoxes[0].checked); }
@@ -435,6 +436,7 @@
       if (window.console && console.log) console.log('%cYou know your classics :)', 'font: 700 16px/1.6 -apple-system, "Segoe UI", sans-serif; color: #38bdf8;');
       var show = blurWraps[0].hidden;               // typing it again hides the toggle (and puts the blur back)
       document.body.classList.toggle('halo', show);  // rainbow halo around the window while unlocked
+      konamiOnly.forEach(function (b) { b.hidden = !show; });
       blurWraps.forEach(function (w) { w.hidden = !show; if (show) { w.classList.remove('konami'); void w.offsetWidth; w.classList.add('konami'); } });
       if (!show) { blurBoxes.forEach(function (b) { b.checked = true; }); applyBlur(); }
     }
@@ -555,6 +557,14 @@
     }
   }
 
+  // Go to a node from elsewhere (the graph search): show the level that contains it, then flash it.
+  function goToNode(id) {
+    if (!byId[id] || busy || animating) return;
+    var dest = parent[id] || id;
+    if (dest === cur) { flash(id); return; }
+    backTo = { id: cur, title: byId[cur].title }; flashId = id; goTo(dest);
+  }
+
   function hot(i, on) {
     var p = stage.querySelector('.at-edge[data-link="' + i + '"]');
     if (p) p.classList.toggle('hot', on);
@@ -587,6 +597,7 @@
     D: D, byId: byId, parent: parent, depthOf: depthOf, maxDepth: maxDepth, START: START, titleCount: titleCount,
     hasKids: hasKids, pathTo: pathTo, childOfAncestor: childOfAncestor, inSubtree: inSubtree, layoutOf: layoutOf,
     TIME: TIME, openPictures: openPictures, setPicture: setPicture, buildNode: buildNode, gallery: gallery, el: el, caption: caption,
+    goToNode: goToNode,
     lightboxOpen: function () { return !lb.hidden; }
   };
 })();

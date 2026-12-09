@@ -420,3 +420,46 @@ button.cert { padding: 0; border: 0; background: none; cursor: pointer; }
 .tl-certs[open] .cert-chip { animation: cert-chip-in .35s ease-out both; animation-delay: calc(var(--i) * 30ms); }
 @keyframes cert-chip-in { from { opacity: 0; transform: translateY(6px); } }
 button.cert img { border-radius: 12px; }
+
+/* ---- atlas graph search (behind the Konami code) ---- */
+.at-graph-btn { border: 1px solid var(--line); background: var(--panel); color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.at-graph-btn:hover { border-color: var(--accent); }
+.at-graph-btn.konami { animation: at-konami 1.2s ease-out; }
+body.ag-open { overflow: hidden; }
+.ag { position: fixed; inset: 3vh 3vw; z-index: 900; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px #000b; overflow: hidden; }
+.ag-side { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-right: 1px solid var(--line); background: var(--panel); min-height: 0; }
+.ag-head { display: flex; justify-content: space-between; align-items: center; }
+.ag-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
+.ag-input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.ag-results { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1 1 auto; min-height: 60px; }
+.ag-empty { color: var(--muted); font-size: 13px; padding: 6px 4px; }
+.ag-res { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.ag-res.on { background: var(--panel-2); }
+.ag-res.picked { box-shadow: inset 3px 0 var(--accent); }
+.ag-res-t { font-size: 14px; }
+.ag-res-p { font-size: 11px; color: var(--muted); }
+.ag-detail { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.ag-d-t { font-weight: 700; font-size: 16px; }
+.ag-d-p, .ag-d-c, .ag-d-n { font-size: 12px; color: var(--muted); }
+.ag-go { margin-top: 6px; padding: 8px 12px; border-radius: 8px; border: 0; background: var(--accent); color: #04121c; font: inherit; font-weight: 700; cursor: pointer; }
+.ag-go:hover { filter: brightness(1.1); }
+.ag-map { position: relative; min-width: 0; min-height: 0; cursor: grab; touch-action: none; background: radial-gradient(circle at 50% 50%, #12203d 0, var(--bg) 70%); }
+.ag-map.drag { cursor: grabbing; }
+.ag-svg { width: 100%; height: 100%; display: block; }
+.ag-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.ag-edge { stroke: #3a4a6e; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ag-link { fill: none; stroke: #8d9bb8; stroke-width: 1; stroke-dasharray: 4 4; opacity: .35; vector-effect: non-scaling-stroke; }
+.ag-node { cursor: pointer; }
+.ag-dot { stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ag-pulse { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; vector-effect: non-scaling-stroke; }
+.ag-lab { display: none; font-size: 11px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
+.ag-node.d0 .ag-lab, .ag-node.d1 .ag-lab, .z1 .ag-node.d2 .ag-lab, .z2 .ag-node.d3 .ag-lab, .z3 .ag-node .ag-lab,
+.ag-node:hover .ag-lab, .ag-node.sel .ag-lab, .ag-node.path .ag-lab { display: block; }
+.ag-node.sel .ag-lab { font-size: 14px; font-weight: 700; fill: var(--accent); }
+.has-sel .ag-node, .has-sel .ag-edge, .has-sel .ag-link { opacity: .22; }
+.has-sel .ag-node.sel, .has-sel .ag-node.path, .has-sel .ag-edge.path { opacity: 1; }
+.ag-edge.path { stroke: var(--accent); stroke-width: 2; }
+.ag-node.sel .ag-dot { stroke: var(--accent); stroke-width: 3; }
+.ag-node.sel .ag-pulse { animation: ag-pulse 1.4s ease-out infinite; }
+@keyframes ag-pulse { 0% { opacity: .9; r: 8; } 100% { opacity: 0; r: 30; } }
+@media (max-width: 760px) { .ag { grid-template-columns: 1fr; grid-template-rows: auto 1fr; inset: 0; border-radius: 0; } .ag-side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45vh; } }
