@@ -11,7 +11,7 @@
   var fallbackEl = document.getElementById('ac-fallback'), mainEl = document.getElementById('ac-main');
   var stageEl = document.getElementById('ac-stage'), panelEl = document.getElementById('ac-panel');
   var crumbsEl = document.getElementById('ac-crumbs'), outBtn = document.getElementById('ac-out');
-  var starsBox = document.getElementById('ac-fx-stars'), dofBox = document.getElementById('ac-fx-dof');
+  var starsBox = document.getElementById('ac-fx-stars');
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RULER_W = 150, INTRO = true;
 
@@ -125,7 +125,7 @@
     if (!rest) needFrame = true;
     cam.list.forEach(function (L) {
       var layer = layers[L.id]; if (!layer) return;
-      var useBlur = dofBox.checked && !reduced && L.blur > .3;
+      var useBlur = !reduced && L.blur > .3;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, L.alpha));
       if (useBlur) ctx.filter = 'blur(' + (L.blur * dpr).toFixed(1) + 'px)';
@@ -498,7 +498,7 @@
       }
     });
     makeStars(); setupInput();
-    [starsBox, dofBox].forEach(function (b) { b.addEventListener('change', function () { cv.requestPaint(); }); });
+    starsBox.addEventListener('change', function () { cv.requestPaint(); });
     new ResizeObserver(resize).observe(cv);
     resize();
     if (!introDone) {
